@@ -1,5 +1,7 @@
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 
 /// <summary>
 /// IPointerClickHandler interface is used to detect pointer click events.
@@ -20,6 +22,9 @@ public class Target : MonoBehaviour, IPointerClickHandler
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+        rb.AddForce(RandomForce(), ForceMode.Impulse);
+        rb.AddTorque(RandomTorque(),RandomTorque(),RandomTorque());
+        transform.position = RandomSpawnPos();
     }
 
     Vector3 RandomForce()
@@ -40,11 +45,26 @@ public class Target : MonoBehaviour, IPointerClickHandler
     // NOTE: OnPointerClick is part of IPointerClickHandler interface
     public void OnPointerClick(PointerEventData eventData)
     {
+        Debug.Log("Click");
+        Destroy(this.gameObject);
+
+        var gm = FindAnyObjectByType<GameManager>();
+        gm.UpdateScore(point);
+        
+        Instantiate(explosionParticle, transform.position, Quaternion.identity);
 
     }
 
     private void OnTriggerEnter(Collider other)
     {
-
+        if (other.CompareTag("Sensor"))
+        {
+            if (!CompareTag("Bad"))
+            {
+                var gm = FindAnyObjectByType<GameManager>();
+                gm.UpdateScore(-point);
+            }
+            Destroy(this.gameObject);
+        }
     }
 }
